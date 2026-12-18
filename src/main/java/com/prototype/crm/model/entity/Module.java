@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -29,10 +31,10 @@ public class Module {
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
-            name = "modulo_action",
-            joinColumns = @JoinColumn(name = "modulo_id"),
+            name = "module_action",
+            joinColumns = @JoinColumn(name = "module_id"),
             inverseJoinColumns = @JoinColumn(name = "action_id")
     )
-    private Set<Action> acciones = new HashSet<>();
+    private Set<Action> actions = new HashSet<>();
 
 }

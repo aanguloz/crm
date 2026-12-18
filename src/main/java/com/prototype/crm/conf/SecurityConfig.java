@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -19,6 +20,7 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -46,22 +48,18 @@ public class SecurityConfig {
         http
                 // Habilitar CORS usando el bean definido más abajo
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-
                 // Deshabilitar CSRF (estándar para APIs REST con JWT)
                 .csrf(csrf -> csrf.disable())
-
                 // Sesiones sin estado (Stateless)
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
-
                 // Reglas de autorización
                 .authorizeHttpRequests(auth -> auth
                         // Endpoints públicos (archivos estáticos y registro/login)
                         .requestMatchers("/", "/home.html", "/app.html", "/home-crm", "/css/**", "/js/**", "/favicon.ico", "/error").permitAll()
                         .requestMatchers("/api/v1/users/login", "/api/v1/users/").permitAll()
-
-                        // Todo lo demás requiere autenticación JWT válida
+                        .requestMatchers("/api/v1/role/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .logout(logout -> logout
@@ -77,7 +75,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // 4. Configuración de CORS para permitir peticiones desde tu frontend (XAMPP/localhost)
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();

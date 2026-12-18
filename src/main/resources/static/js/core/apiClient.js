@@ -50,11 +50,15 @@ export const apiClient = {
                 localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
                 localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
                 localStorage.removeItem(STORAGE_KEYS.USERNAME);
-
-                // ⚠️ Asegúrate de que esta ruta exista (usa '/home-crm' si '/home.html' da 404)
                 window.location.href = '/home-crm';
             }
-            throw new Error(typeof body === 'string' ? body : (body.message || `Error ${res.status}`));
+            const fallback = { 403: 'Acceso denegado: rol insuficiente',
+                404: 'Recurso no encontrado',
+                500: 'Error interno del servidor' };
+            const msg = (typeof body === 'string' && body) ? body
+                : (body && body.message) ? body.message
+                    : (fallback[res.status] || `Error ${res.status}`);
+            throw new Error(msg);
         }
         return body;
     },

@@ -1,6 +1,5 @@
 package com.prototype.crm.model.dto.response;
 
-import com.prototype.crm.model.dto.emuns.ClientsStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

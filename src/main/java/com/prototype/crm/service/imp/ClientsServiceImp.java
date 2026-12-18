@@ -27,7 +27,6 @@ public class ClientsServiceImp implements ClientsService {
     @Override
     @Transactional
     public ClientsRespDTO addClients(ClientsReqDTO clientsReqDTO) {
-
         if (clientsRepository.existsByFullName(clientsReqDTO.getFullName()) ||
                 clientsRepository.existsByIdentifier(clientsReqDTO.getIdentifier())) {
             throw new IllegalArgumentException("El cliente o identificador ya está registrado.");
@@ -35,11 +34,16 @@ public class ClientsServiceImp implements ClientsService {
 
         String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName().trim();
         log.info("🔍 Intentando buscar en la BD el username: '[{}]'", currentUsername);
+
         Users owner = userRepository.findByUsername(currentUsername)
                 .orElseThrow(() -> new RuntimeException("Usuario autenticado no encontrado en la base de datos."));
 
+        String identifier = (clientsReqDTO.getIdentifier() != null && !clientsReqDTO.getIdentifier().isBlank())
+                ? clientsReqDTO.getIdentifier().trim()
+                : "CLI-" + System.currentTimeMillis();
+
         Clients client = Clients.builder()
-                .identifier(clientsReqDTO.getIdentifier() != null ? clientsReqDTO.getIdentifier() : "CLI-" + System.currentTimeMillis())
+                .identifier(identifier)
                 .fullName(clientsReqDTO.getFullName())
                 .company(clientsReqDTO.getCompany())
                 .email(clientsReqDTO.getEmail())
@@ -52,29 +56,18 @@ public class ClientsServiceImp implements ClientsService {
                 .build();
 
         Clients savedClient = clientsRepository.save(client);
-
-        return new ClientsRespDTO(
-                savedClient.getId().toString(),
-                savedClient.getIdentifier(),
-                savedClient.getFullName(),
-                savedClient.getCompany(),
-                savedClient.getEmail(),
-                savedClient.getPhone(),
-                savedClient.getSector(),
-                savedClient.getStatus().toString(),
-                savedClient.getEstimatedValue(),
-                savedClient.getOwner().getId().toString(),
-                savedClient.getCreatedAt()
-        );
+        return mapToDTO(savedClient);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<ClientsRespDTO> searchClients(String filter) {
-        List<ClientsRespDTO> clientsList = clientsRepository.searchClients(filter);
-        return clientsList;
+        String normalizedFilter = (filter != null) ? filter.trim() : null;
+        return clientsRepository.searchClients(normalizedFilter);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ClientsRespDTO getClientById(UUID id) {
         Clients client = clientsRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado con ID: " + id));
@@ -87,6 +80,9 @@ public class ClientsServiceImp implements ClientsService {
         Clients client = clientsRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado con ID: " + id));
 
+        if (clientsReqDTO.getIdentifier() != null && !clientsReqDTO.getIdentifier().isBlank()) {
+            client.setIdentifier(clientsReqDTO.getIdentifier().trim());
+        }
         client.setFullName(clientsReqDTO.getFullName());
         client.setCompany(clientsReqDTO.getCompany());
         client.setEmail(clientsReqDTO.getEmail());
@@ -105,11 +101,15 @@ public class ClientsServiceImp implements ClientsService {
         Clients client = clientsRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado con ID: " + id));
 
-        client.setIsActive(false); // Eliminación lógica
+        client.setIsActive(false);
         clientsRepository.save(client);
     }
 
     private ClientsRespDTO mapToDTO(Clients client) {
+        String ownerId = (client.getOwner() != null && client.getOwner().getId() != null)
+                ? client.getOwner().getId().toString()
+                : null;
+
         return new ClientsRespDTO(
                 client.getId().toString(),
                 client.getIdentifier(),
@@ -120,7 +120,7 @@ public class ClientsServiceImp implements ClientsService {
                 client.getSector(),
                 client.getStatus().toString(),
                 client.getEstimatedValue(),
-                client.getOwner().getId().toString(),
+                ownerId,
                 client.getCreatedAt()
         );
     }

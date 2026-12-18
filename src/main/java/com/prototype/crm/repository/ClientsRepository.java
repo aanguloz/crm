@@ -18,8 +18,23 @@ public interface ClientsRepository extends JpaRepository<Clients, UUID> {
 
     @Query(value = """
     select 
-        cast(c.id as char), c.identifier, c.full_name, c.company, c.email, c.phone, c.sector, cast(c.status as char), c.estimated_value,
-        cast(c.owner_id as char), c.created_at
+        lower(concat(
+            substr(hex(c.id), 1, 8), '-',
+            substr(hex(c.id), 9, 4), '-',
+            substr(hex(c.id), 13, 4), '-',
+            substr(hex(c.id), 17, 4), '-',
+            substr(hex(c.id), 21, 12)
+        )) as id, c.identifier, c.full_name, c.company, c.email, c.phone, c.sector, cast(c.status as char), c.estimated_value,
+        case
+            when c.owner_id is null then null
+             else lower(concat(
+                substr(hex(c.owner_id), 1, 8), '-',
+                substr(hex(c.owner_id), 9, 4), '-',
+                substr(hex(c.owner_id), 13, 4), '-',
+                substr(hex(c.owner_id), 17, 4), '-',
+                substr(hex(c.owner_id), 21, 12)
+            ))
+        end as ownerId, c.created_at
     from clients c
     where (
         (:filter = '' or :filter is null

@@ -24,6 +24,7 @@ public class UserController {
     }
 
     @PostMapping("/")
+//    @PreAuthorize("hasRole('ROLE_ADMIN')")
     ResponseEntity<?> addUser(
             @RequestBody UserReqDTO userReqDTO
     ) {

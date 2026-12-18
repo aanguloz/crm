@@ -7,16 +7,24 @@ export function switchAuthTab(tab) {
     const tabLoginBtn = document.getElementById('tabLoginBtn');
     const tabRegisterBtn = document.getElementById('tabRegisterBtn');
 
+    if (!loginForm || !registerForm || !tabLoginBtn || !tabRegisterBtn) {
+        return;
+    }
+
     if (tab === 'login') {
         loginForm.classList.remove('hidden');
         registerForm.classList.add('hidden');
-        tabLoginBtn.className = 'py-2.5 text-sm font-semibold rounded-lg bg-indigo-600 text-white shadow transition-all';
-        tabRegisterBtn.className = 'py-2.5 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition-all';
+        tabLoginBtn.className =
+            'py-2.5 text-sm font-semibold rounded-lg bg-indigo-600 text-white';
+        tabRegisterBtn.className =
+            'py-2.5 text-sm font-semibold rounded-lg text-slate-400 hover:text-white';
     } else {
         loginForm.classList.add('hidden');
         registerForm.classList.remove('hidden');
-        tabRegisterBtn.className = 'py-2.5 text-sm font-semibold rounded-lg bg-emerald-600 text-white shadow transition-all';
-        tabLoginBtn.className = 'py-2.5 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition-all';
+        tabLoginBtn.className =
+            'py-2.5 text-sm font-semibold rounded-lg text-slate-400 hover:text-white';
+        tabRegisterBtn.className =
+            'py-2.5 text-sm font-semibold rounded-lg bg-emerald-600 text-white';
     }
 }
 
@@ -41,6 +49,9 @@ export async function handleLoginSubmit(event) {
         localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, authRespDTO.refreshToken || '');
         localStorage.setItem(STORAGE_KEYS.USERNAME, loginReqDTO.userName);
         localStorage.setItem(STORAGE_KEYS.IS_DEMO, 'false');
+
+        localStorage.setItem('crm_user_roles', JSON.stringify(authRespDTO.roles || []));
+        localStorage.setItem('crm_user_permissions', JSON.stringify(authRespDTO.permissions || []));
 
         window.location.href = '/app.html';
     } catch (error) {
@@ -95,6 +106,8 @@ export function logout() {
     localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
     localStorage.removeItem(STORAGE_KEYS.USERNAME);
     localStorage.removeItem(STORAGE_KEYS.IS_DEMO);
+    localStorage.removeItem('crm_user_roles');
+    localStorage.removeItem('crm_user_permissions');
     closeModal('jwtInspectorModal');
     window.location.href = '/home-crm';
 }
